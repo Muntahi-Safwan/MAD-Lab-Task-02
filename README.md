@@ -1,8 +1,8 @@
 # StudentDirectory
 
-A searchable, scrollable list of student profile cards with a tappable detail view an "Add Student" form with live validation, global state with `useReducer` and `useContext`, a Statistics tab built with advanced hooks, persistence with AsyncStorage, built with **React Native**, **Expo**, and **TypeScript**.
+A searchable, scrollable list of student profile cards with a tappable detail view an "Add Student" form with live validation, global state with `useReducer` and `useContext`, a Statistics tab built with advanced hooks, persistence with AsyncStorage, a local Express REST API, built with **React Native**, **Expo**, and **TypeScript**.
 
-**This branch is the starting point for the Week 8 lab (REST APIs).** It contains the finished Week 7 code, without the graded Week 7 Lab Task. The Express server, `axios`, and `services/api.ts` do not exist yet: you create them in the lab.
+**This branch holds the finished code of the Week 8 lab** (REST API with Express and axios, guided sections only, without the graded Week 8 Lab Task). Students start the Week 8 lab from the `rest-api-starter` branch.
 
 This is the Week 6 project for _Mobile Application Development with React Native & Expo_ at the Department of Computer Science, Faculty of Science and Technology, American International University-Bangladesh (AIUB). It extends the Week 5 StudentDirectory and follows the Week 6 lab manual, "Advanced Hooks — Extending StudentDirectory with a Statistics Screen".
 
@@ -26,6 +26,8 @@ This is the Week 6 project for _Mobile Application Development with React Native
 - **`useMemo` and `useCallback`:** the filtered list is memoized on `[students, debouncedQuery]`, and `handleSelect` has a stable reference.
 - **`useRef` auto-focus:** the search bar receives focus 300ms after the Home tab mounts. `SearchBar` uses `forwardRef`.
 - **Persistence:** the student list is saved to AsyncStorage whenever it changes and loaded back on app start. A `LOAD` action hydrates the reducer, and `isLoading` keeps the default list from flashing on screen.
+- **REST API:** `server/index.js` is an Express server with `GET /students`, `POST /students`, and `DELETE /students/:id`. The app talks to it through a shared `axios` instance in `services/api.ts`. The server assigns each new student's id, and `StudentsProvider` loads the list from it on mount.
+- **Loading and error screens:** `index.tsx` shows a spinner while the list loads and a connection error if the server is unreachable.
 - **Statistics tab:** total students, a department breakdown with percentage bars, and the top 5 skills. Both derived datasets use `useMemo`.
 
 ## Tech Stack
@@ -35,6 +37,7 @@ This is the Week 6 project for _Mobile Application Development with React Native
 - TypeScript
 - `react-native-safe-area-context`
 - `@react-native-async-storage/async-storage`
+- `axios` in the app, and `express` + `cors` in `server/`
 
 ## Getting Started
 
@@ -46,10 +49,22 @@ This is the Week 6 project for _Mobile Application Development with React Native
 ### Installation
 
 ```bash
-git clone -b rest-api-starter https://github.com/sazid-uddin/MAD-Fall-26-StudentDirectory.git
+git clone https://github.com/sazid-uddin/MAD-Fall-26-StudentDirectory.git
 cd MAD-Fall-26-StudentDirectory
 npm install
 ```
+
+### Run the server
+
+In a separate terminal:
+
+```bash
+cd server
+npm install
+node index.js
+```
+
+On a physical phone, change `BASE_URL` in `services/api.ts` from `localhost` to your computer's local IP address.
 
 ### Run the app
 
@@ -191,6 +206,7 @@ Each branch holds the finished code at the end of one lab session. Start a new l
 | `async-starter` | Starter for the Week 7 lab (AsyncStorage). Identical code to `week-06-complete` |
 | `async-complete` | Finished Week 7 lab: AsyncStorage persistence with a `LOAD` action and a loading guard |
 | `rest-api-starter` | Starter for the Week 8 lab (REST APIs). Identical code to `async-complete` |
+| `rest-api-complete` | Finished Week 8 lab: Express server, axios instance, API-backed context, loading and error screens |
 
 Week 3 builds a separate app (NewsReader), so there is no `week-03` branch here.
 
@@ -202,4 +218,4 @@ Switch with `git checkout week-05`. The graded Lab Task of each week is not incl
 - **Instructor:** Md. Sazid Uddin
 - **Department:** Computer Science, Faculty of Science and Technology, AIUB
 - **Semester:** Fall 26-27
-- **Session:** Week 8 (starter, code from Week 7)
+- **Session:** Week 8
