@@ -3,12 +3,14 @@ import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Linking,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { showAlert } from "../services/alert";
+import * as ImagePicker from "expo-image-picker";
 
 interface PhotoCaptureProps {
   value: string | null; // the current photo as a data URI, or null
@@ -67,6 +69,19 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
     }
   };
 
+  const pickFromLibrary = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.2,
+      base64: true,
+    });
+    if (!result.canceled && result.assets[0].base64) {
+      onChange(`data:image/jpeg;base64,${result.assets[0].base64}`);
+    }
+  };
+
   // ── Live camera view ─────────────────────────────────
   if (cameraOpen) {
     return (
@@ -109,6 +124,20 @@ export default function PhotoCapture({ value, onChange }: PhotoCaptureProps) {
           </View>
         )}
         <View style={styles.column}>
+          <Pressable
+            style={[styles.button, styles.secondary]}
+            onPress={pickFromLibrary}
+          >
+            <Text style={styles.secondaryText}>Choose from Library</Text>
+          </Pressable>
+          {permission && !permission.granted && !permission.canAskAgain && (
+            <Pressable
+              style={[styles.button, styles.secondary]}
+              onPress={() => Linking.openSettings()}
+            >
+              <Text style={styles.secondaryText}>Open Settings</Text>
+            </Pressable>
+          )}
           <Pressable
             style={[styles.button, styles.primary]}
             onPress={openCamera}
