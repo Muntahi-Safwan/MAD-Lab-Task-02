@@ -1,13 +1,16 @@
 // components/add-student-form.tsx
 
+import { CameraView, useCameraPermissions } from "expo-camera";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  View,
 } from "react-native";
 import { useStudents } from "../context/students-context";
 import { api } from "../services/api";
@@ -72,6 +75,9 @@ export default function AddStudentForm() {
   const { dispatch } = useStudents();
   const [photo, setPhoto] = useState<string | null>(null);
   const [location, setLocation] = useState("");
+  const [permission, requestPermission] = useCameraPermissions();
+  const [scanning, setScanning] = useState(false);
+  const scanned = useRef(false);
 
   // Combined state — all 5 text fields live together
   const [formData, setFormData] = useState<FormData>({
@@ -102,6 +108,23 @@ export default function AddStudentForm() {
 
   const markTouched = (field: keyof FormData) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
+  };
+
+  const openScanner = async () => {
+    if (!permission?.granted) {
+      const result = await requestPermission();
+      if (!result.granted) return;
+    }
+    scanned.current = false;
+    setScanning(true);
+  };
+
+  const handleScan = ({ data }: { data: string }) => {
+    if (scanned.current) return;
+    if (!/^\d{2}-\d{5}-\d$/.test(data.trim())) return;
+    scanned.current = true;
+    updateField("studentId", data.trim());
+    setScanning(false);
   };
 
   // A field's error is only visible if the user has touched that
@@ -184,6 +207,21 @@ export default function AddStudentForm() {
     };
   }, [submitTrigger]);
 
+  if (scanning) {
+    return (
+      <View style={{ flex: 1 }}>
+        <CameraView
+          style={{ flex: 1 }}
+          barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+          onBarcodeScanned={handleScan}
+        />
+        <Pressable style={styles.scanButton} onPress={() => setScanning(false)}>
+          <Text style={styles.scanButtonText}>Cancel</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.heading}>Join the Directory</Text>
@@ -200,15 +238,33 @@ export default function AddStudentForm() {
         error={getFieldError("name")}
       />
 
-      <FormField
-        label="Student ID"
-        value={formData.studentId}
-        onChangeText={(text) => updateField("studentId", text)}
-        onBlur={() => markTouched("studentId")}
-        placeholder="e.g. 22-12345-1"
-        autoCapitalize="none"
-        error={getFieldError("studentId")}
-      />
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <FormField
+            label="Student ID"
+            value={formData.studentId}
+            onChangeText={(text) => updateField("studentId", text)}
+            onBlur={() => markTouched("studentId")}
+            placeholder="e.g. 22-12345-1"
+            autoCapitalize="none"
+            error={getFieldError("studentId")}
+          />
+        </View>
+        <Pressable
+          style={[styles.scanButton, { marginTop: 25, alignSelf: "flex-start" }]}
+          onPress={openScanner}
+        >
+          <Text style={styles.scanButtonText}>Scan ID</Text>
+        </Pressable>
+      </View>
+      {permission && !permission.granted && !permission.canAskAgain && (
+        <Pressable
+          style={[styles.scanButton, { marginBottom: 16 }]}
+          onPress={() => Linking.openSettings()}
+        >
+          <Text style={styles.scanButtonText}>Camera blocked: Open Settings</Text>
+        </Pressable>
+      )}
 
       <FormField
         label="Department"
@@ -278,6 +334,13 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     backgroundColor: "#CBD5E1",
   },
+  scanButton: {
+    backgroundColor: "#0D9488",
+    borderRadius: 10,
+    padding: 12,
+    alignItems: "center",
+  },
+  scanButtonText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
   buttonText: {
     color: "#FFFFFF",
     fontSize: 15,
