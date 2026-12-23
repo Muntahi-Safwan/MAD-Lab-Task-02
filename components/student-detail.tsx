@@ -2,6 +2,7 @@
 
 import {
   Alert,
+  Linking,
   Platform,
   Pressable,
   StyleSheet,
@@ -59,6 +60,18 @@ export default function StudentDetail({ student }: StudentDetailProps) {
       {student.location ? (
         <Text style={styles.location}>📍 {student.location}</Text>
       ) : null}
+      {student.latitude != null && student.longitude != null ? (
+        <Pressable
+          style={styles.mapsButton}
+          onPress={() =>
+            Linking.openURL(
+              `https://www.google.com/maps/search/?api=1&query=${student.latitude},${student.longitude}`,
+            )
+          }
+        >
+          <Text style={styles.mapsText}>Open in Maps</Text>
+        </Pressable>
+      ) : null}
 
       <Text style={styles.idBadge}>ID: {student.studentId}</Text>
 
@@ -88,6 +101,16 @@ export default function StudentDetail({ student }: StudentDetailProps) {
 
 const styles = StyleSheet.create({
   location: { fontSize: 13, color: "#64748B", marginTop: 4 },
+  mapsButton: {
+    alignSelf: "flex-start",
+    backgroundColor: "#0D9488",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  mapsText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
   card: {
     margin: 12,
     padding: 20,

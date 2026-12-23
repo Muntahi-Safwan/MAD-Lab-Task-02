@@ -75,6 +75,7 @@ export default function AddStudentForm() {
   const { dispatch } = useStudents();
   const [photo, setPhoto] = useState<string | null>(null);
   const [location, setLocation] = useState("");
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [scanning, setScanning] = useState(false);
   const scanned = useRef(false);
@@ -180,6 +181,8 @@ export default function AddStudentForm() {
         avatarUrl: photo ?? undefined,
         bio: formData.bio.trim(),
         location: location || undefined,
+        latitude: coords?.latitude,
+        longitude: coords?.longitude,
         skills: formData.skillsText
           .split(",")
           .map((s) => s.trim())
@@ -274,7 +277,13 @@ export default function AddStudentForm() {
         placeholder="e.g. Computer Science"
         error={getFieldError("department")}
       />
-      <LocationField value={location} onChange={setLocation} />
+      <LocationField
+        value={location}
+        onChange={(place) => {
+          setLocation(place.label);
+          setCoords({ latitude: place.latitude, longitude: place.longitude });
+        }}
+      />
       <FormField
         label="Bio"
         value={formData.bio}
